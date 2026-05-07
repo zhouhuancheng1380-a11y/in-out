@@ -18,7 +18,8 @@
       "Bash(xargs kill *)",
       "Bash(tee /tmp/netlify-dev.log)",
       "Read(//tmp/**)",
-      "Bash(git *)"
+      "Bash(git *)",
+      "Bash(brew install *)"
     ]
   }
 }
