@@ -149,7 +149,11 @@ export default function In({ profile, date, setDate }) {
   }
 
   async function analyzeWithIngredients() {
-    if (!newFood.imageBase64) return
+    console.log('[analyzeWithIngredients] Starting...')
+    if (!newFood.imageBase64) {
+      console.error('[analyzeWithIngredients] No image base64')
+      return
+    }
 
     // Build context from ingredients
     const validIngredients = ingredients
@@ -160,15 +164,18 @@ export default function In({ profile, date, setDate }) {
       ? `User provided these ingredients: ${validIngredients.join(', ')}. Use this to improve accuracy.`
       : ''
 
+    console.log('[analyzeWithIngredients] Context:', context)
     setAiLoading(true)
     setAiError(null)
 
     try {
       const timeoutId = setTimeout(() => {
+        console.error('[analyzeWithIngredients] Timeout after 15s')
         setAiLoading(false)
         setAiError('Analysis took too long. Please edit manually.')
       }, 15000)
 
+      console.log('[analyzeWithIngredients] Calling API...')
       const res = await fetch('/.netlify/functions/estimate-calories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -181,15 +188,20 @@ export default function In({ profile, date, setDate }) {
 
       clearTimeout(timeoutId)
 
+      console.log('[analyzeWithIngredients] Response status:', res.status)
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}))
         throw new Error(errData.error || `HTTP ${res.status}`)
       }
 
       const data = await res.json()
+      console.log('[analyzeWithIngredients] Response data:', data)
+
       if (data.error) {
+        console.error('[analyzeWithIngredients] API error:', data.error)
         setAiError(data.error)
       } else if (data.calories) {
+        console.log('[analyzeWithIngredients] Success! Calories:', data.calories)
         setAiEstimate(data)
         setNewFood(f => ({
           ...f,
@@ -197,9 +209,12 @@ export default function In({ profile, date, setDate }) {
           calories: String(data.calories)
         }))
         setShowIngredients(false)
+      } else {
+        console.error('[analyzeWithIngredients] No calories in response')
+        setAiError('No calorie estimate received')
       }
     } catch (err) {
-      console.error('Ingredient analysis failed:', err)
+      console.error('[analyzeWithIngredients] Error:', err)
       setAiError(`Analysis failed: ${err.message}`)
     } finally {
       setAiLoading(false)
@@ -274,13 +289,16 @@ export default function In({ profile, date, setDate }) {
 
           <div className="flex gap-2">
             <button className="btn btn-outline-green btn-sm flex-1" onClick={() => fileInputRef.current?.click()}>
-              <Camera size={14} /> Photo
+              <Camera size={14} /> Take Photo
+            </button>
+            <button className="btn btn-outline-green btn-sm flex-1" onClick={() => fileInputRef.current?.click()}>
+              📷 Upload Photo
             </button>
             <button className="btn btn-outline-green btn-sm flex-1" onClick={() => setShowModal(true)}>
               <Plus size={14} /> Manual
             </button>
           </div>
-          <input ref={fileInputRef} type="file" accept="image/*" capture="environment"
+          <input ref={fileInputRef} type="file" accept="image/*"
             style={{ display: 'none' }} onChange={handlePhotoSelect} />
         </div>
       </div>

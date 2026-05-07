@@ -29,6 +29,7 @@ export default function Onboarding({ onComplete }) {
   ][step]
 
   const handleFinish = async () => {
+    console.log('[Onboarding] handleFinish started')
     setSaving(true)
     const profile = {
       user_id: getUserId(),
@@ -41,18 +42,34 @@ export default function Onboarding({ onComplete }) {
       bmr: calcBMR(parseFloat(form.weight_kg), parseFloat(form.body_fat_percent))
     }
 
+    console.log('[Onboarding] Profile created:', profile)
+
     // Save to localStorage first (instant, offline-safe)
-    localStorage.setItem('in-out-profile', JSON.stringify(profile))
+    try {
+      localStorage.setItem('in-out-profile', JSON.stringify(profile))
+      console.log('[Onboarding] Saved to localStorage')
+    } catch (e) {
+      console.error('[Onboarding] localStorage error:', e)
+      alert('Failed to save profile: ' + e.message)
+      setSaving(false)
+      return
+    }
+
+    console.log('[Onboarding] Calling onComplete')
+    // Update profile state immediately
+    onComplete(profile)
+
+    console.log('[Onboarding] Navigating to /home')
+    // Navigate to home
+    navigate('/home')
 
     // Then sync to Supabase in background (don't block UI)
+    console.log('[Onboarding] Starting async Supabase sync')
     supabase
       .from('user_profiles')
       .upsert(profile, { onConflict: 'user_id' })
-      .then(() => console.log('Profile synced to Supabase'))
-      .catch(e => console.error('Supabase sync error:', e))
-
-    setSaving(false)
-    onComplete(profile)
+      .then(() => console.log('[Onboarding] Profile synced to Supabase'))
+      .catch(e => console.error('[Onboarding] Supabase sync error:', e))
   }
 
   return (
