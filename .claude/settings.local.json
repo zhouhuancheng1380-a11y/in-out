@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(open *)",
+      "Bash(export PATH=\"$HOME/.npm-global/bin:$PATH\")",
+      "Bash(netlify dev *)",
+      "Bash(ipconfig getifaddr *)",
+      "Bash(curl -s http://localhost:8888)",
+      "Bash(pkill -f \"vite\")",
+      "Bash(npm list *)",
+      "Bash(npx netlify *)",
+      "Bash(curl -X POST http://localhost:8888/.netlify/functions/estimate-calories -H 'Content-Type: application/json' -d '{\"image\":\"test\",\"mediaType\":\"image/jpeg\"}')",
+      "Bash(pkill -f \"netlify dev\")",
+      "Bash(curl *)",
+      "Bash(awk '{print $2}')",
+      "Bash(xargs kill *)",
+      "Bash(tee /tmp/netlify-dev.log)",
+      "Read(//tmp/**)",
+      "Bash(git *)"
+    ]
+  }
+}
